@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ad Writer LIGHT — Painel</title>
+<style>
+  :root{
+    --bg:#0c0e14; --panel:#151823; --panel2:#1b1f2e; --line:#262b3d;
+    --txt:#e8eaf0; --dim:#8b91a7; --accent:#6c8cff; --accent2:#9a6cff;
+    --safe:#3ecf8e; --creative:#f5b14c; --sexy:#ff5d73;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#1a1f33 0%,var(--bg) 60%);
+    color:var(--txt);min-height:100vh;padding:28px 16px 64px;
+  }
+  .wrap{max-width:960px;margin:0 auto}
+  header{text-align:center;margin-bottom:22px}
+  header h1{font-size:30px;font-weight:800;letter-spacing:-.5px}
+  header h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  header p{color:var(--dim);margin-top:6px;font-size:14px}
+
+  .tabs{display:flex;gap:8px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+  .tab{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    color:var(--dim);font-size:14.5px;font-weight:600;padding:10px 20px;cursor:pointer;transition:.15s;
+  }
+  .tab:hover{color:var(--txt)}
+  .tab.active{background:var(--accent);color:#06112b;border-color:var(--accent)}
+  .view{display:none}
+  .view.active{display:block;animation:fade .2s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .controls{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:18px;margin-bottom:22px;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;
+  }
+  .field{flex:1;min-width:180px}
+  .field label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin-bottom:8px;font-weight:600}
+  .field input,.field select{
+    width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    color:var(--txt);font-size:15px;padding:12px 14px;outline:none;transition:.15s;
+  }
+  .field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,140,255,.15)}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;transition:.18s;
+  }
+  .card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .card::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px}
+  .card.safe::before{background:var(--safe)} .card.creative::before{background:var(--creative)} .card.sexy::before{background:var(--sexy)}
+  .card .tag{align-self:flex-start;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:3px 9px;border-radius:20px}
+  .card.safe .tag{background:rgba(62,207,142,.14);color:var(--safe)}
+  .card.creative .tag{background:rgba(245,177,76,.14);color:var(--creative)}
+  .card.sexy .tag{background:rgba(255,93,115,.14);color:var(--sexy)}
+  .card h3{font-size:17px;font-weight:700}
+  .card .desc{color:var(--dim);font-size:13px;line-height:1.5;flex:1}
+  .card .like{font-size:12px;color:var(--txt);opacity:.7;font-style:italic}
+  .cmd{background:#0a0c12;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:"SF Mono",Menlo,monospace;font-size:12.5px;color:var(--accent);word-break:break-all}
+  .btn{border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;color:#fff}
+  .card.safe .btn{background:var(--safe);color:#06231a} .card.creative .btn{background:var(--creative);color:#2b1c05} .card.sexy .btn{background:var(--sexy)}
+  .btn:hover{filter:brightness(1.1)} .btn:active{transform:scale(.97)}
+  .btn.copied{background:#fff!important;color:#06231a!important}
+  .batchrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+  .batchrow input{width:60px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:6px 8px;font-size:14px;text-align:center;outline:none}
+
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+  .box h3{font-size:16px;margin-bottom:6px} .box p{color:var(--dim);font-size:13.5px;line-height:1.6;margin-bottom:14px}
+  .bigbtn{width:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;border-radius:12px;color:#06112b;font-size:15px;font-weight:800;padding:14px;cursor:pointer;transition:.15s;margin-top:6px}
+  .bigbtn:hover{filter:brightness(1.08)} .bigbtn:disabled{opacity:.5;cursor:not-allowed}
+  .or{text-align:center;color:var(--dim);font-size:12px;margin:16px 0;position:relative}
+  .or::before,.or::after{content:"";position:absolute;top:50%;width:42%;height:1px;background:var(--line)}
+  .or::before{left:0} .or::after{right:0}
+
+  .console{background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--dim);max-height:240px;overflow-y:auto;white-space:pre-wrap;line-height:1.6;display:none}
+  .console.show{display:block}
+  .console .ok{color:var(--safe)} .console .warn{color:var(--creative)} .console .err{color:var(--sexy)}
+  .spin{display:inline-block;width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .niches{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:13px}
+  .chip b{color:var(--accent)} .chip.empty{color:var(--dim);font-style:italic}
+
+  .learn h3{color:var(--txt);font-size:17px;margin:18px 0 8px} .learn h3:first-child{margin-top:0}
+  .learn p,.learn li{color:var(--dim);font-size:14px;line-height:1.7} .learn ul{margin:6px 0 6px 20px}
+  .learn b{color:var(--txt)} .learn code{background:#0a0c12;padding:2px 7px;border-radius:6px;color:var(--accent);font-family:"SF Mono",Menlo,monospace;font-size:12.5px}
+  .ltable{width:100%;border-collapse:collapse;margin:8px 0;font-size:13.5px}
+  .ltable td,.ltable th{border:1px solid var(--line);padding:9px 12px;text-align:left} .ltable th{background:var(--panel2);color:var(--txt)} .ltable td{color:var(--dim)}
+  /* resultados */
+  .res-layout{display:grid;grid-template-columns:300px 1fr;gap:16px;min-height:400px}
+  @media(max-width:720px){.res-layout{grid-template-columns:1fr}}
+  .res-list{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;max-height:640px;overflow-y:auto}
+  .res-item{padding:11px 13px;border-radius:10px;cursor:pointer;transition:.13s;border:1px solid transparent;margin-bottom:4px}
+  .res-item:hover{background:var(--panel2)}
+  .res-item.active{background:var(--accent);border-color:var(--accent)}
+  .res-item.active *{color:#06112b!important}
+  .res-item .ri-niche{font-size:14px;font-weight:700;color:var(--txt)}
+  .res-item .ri-meta{font-size:11.5px;color:var(--dim);margin-top:2px}
+  .res-item .ri-badge{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;background:rgba(108,140,255,.15);color:var(--accent);margin-left:6px}
+  .res-content{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 30px;max-height:640px;overflow-y:auto}
+  .res-empty{color:var(--dim);font-size:14px;text-align:center;padding:40px 10px;font-style:italic}
+  .res-content h1{font-size:22px;margin:0 0 16px;color:var(--txt)}
+  .res-content h2{font-size:18px;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--txt)}
+  .res-content h3{font-size:15px;margin:16px 0 6px;color:var(--accent)}
+  .res-content p{font-size:14.5px;line-height:1.7;color:var(--txt);margin:8px 0}
+  .res-content strong{color:var(--txt);font-weight:700}
+  .res-content hr{border:none;border-top:1px solid var(--line);margin:18px 0}
+  .res-content table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+  .res-content td,.res-content th{border:1px solid var(--line);padding:7px 11px;text-align:left}
+  .res-content th{background:var(--panel2);color:var(--txt)} .res-content td{color:var(--dim)}
+  .res-content code{background:#0a0c12;padding:2px 6px;border-radius:5px;color:var(--accent);font-family:"SF Mono",Menlo,monospace;font-size:12.5px}
+  .res-content .copy-ad{background:var(--accent);color:#06112b;border:none;border-radius:9px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;margin-bottom:8px}
+  .res-content .copy-ad:hover{filter:brightness(1.1)}
+  .res-refresh{background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:7px 12px;font-size:12.5px;cursor:pointer;width:100%;margin-bottom:8px}
+  .res-refresh:hover{color:var(--txt)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--safe);color:#06231a;font-weight:700;padding:12px 24px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .offline{background:rgba(255,93,115,.12);border:1px solid var(--sexy);color:var(--sexy);border-radius:12px;padding:12px 16px;font-size:13.5px;margin-bottom:18px;display:none}
+  .offline.show{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ad Writer <span>LIGHT</span></h1>
+    <p>Sobe seus campeões, escolhe o modo, gera anúncios. Tudo num lugar só.</p>
+  </header>
+
+  <div class="offline" id="offline">⚠ O servidor local não está rodando. Abra o painel pelo atalho <b>"Ad Writer"</b> no Desktop (ele liga o servidor automaticamente).</div>
+
+  <div class="tabs">
+    <div class="tab active" data-view="gerar">⚡ Gerar</div>
+    <div class="tab" data-view="resultados">📄 Resultados</div>
+    <div class="tab" data-view="subir">⬆ Subir campeões</div>
+    <div class="tab" data-view="estaticos">📐 Ads Estáticos</div>
+    <div class="tab" data-view="aprender">📚 Aprender</div>
+  </div>
+
+  <!-- ===================== GERAR ===================== -->
+  <div class="view active" id="view-gerar">
+    <div class="controls">
+      <div class="field">
+        <label>Nicho</label>
+        <select id="niche-sel"><option value="">— carregando... —</option></select>
+      </div>
+    </div>
+    <div id="no-niche" style="display:none" class="box">
+      <h3>Nenhum nicho cadastrado ainda</h3>
+      <p>Vá na aba <b>Subir campeões</b> e adicione 10+ anúncios vencedores de um nicho. O squad precisa deles pra aprender a fórmula.</p>
+    </div>
+    <div class="grid" id="cards">
+      <div class="card safe"><span class="tag">Caminho seguro</span><h3>Generate · 1 anúncio</h3><p class="desc">Descubro a fórmula vencedora dos seus campeões e crio 1 anúncio novo seguindo ela.</p><p class="like">Clonar o vencedor com roupa nova.</p><div class="cmd" data-base="*solo-generate"></div><button class="btn" onclick="copyCmd(this)">Copiar comando</button></div>
+      <div class="card safe"><span class="tag">Seguro · lote</span><h3>Generate Batch · N anúncios</h3><p class="desc">Vários anúncios frescos de uma vez, cada um com um cérebro copywriter diferente.</p><div class="batchrow">Qtd: <input type="number" min="1" max="30" value="10" data-qty oninput="render()"> (1–30)</div><div class="cmd" data-base="*solo-generate-batch" data-batch></div><button class="btn" onclick="copyCmd(this)">Copiar comando</button></div>
+      <div class="card creative"><span class="tag">Caminho criativo</span><h3>Transmute · 1 anúncio</h3><p class="desc">Pego 1 campeão e reescrevo do zero. Personagens e cenas novos. Só a emoção sobrevive.</p><p class="like">Mesmo estilo, música diferente.</p><div class="cmd" data-base="*solo-transmute"></div><button class="btn" onclick="copyCmd(this)">Copiar comando</button></div>
+      <div class="card creative"><span class="tag">Criativo · lote</span><h3>Transmute Batch · N anúncios</h3><p class="desc">Vários transmutados, ciclando pelas suas referências campeãs.</p><div class="batchrow">Qtd: <input type="number" min="1" max="30" value="10" data-qty oninput="render()"> (1–30)</div><div class="cmd" data-base="*solo-transmute-batch" data-batch></div><button class="btn" onclick="copyCmd(this)">Copiar comando</button></div>
+      <div class="card sexy"><span class="tag">Sem freios</span><h3>Sexy · 1 anúncio</h3><p class="desc">Anúncio agressivo: promessa forte, vilão, urgência. Sem filtro de compliance.</p><p class="like">Arma nuclear no alvo certo.</p><div class="cmd" data-base="*solo-sexy"></div><button class="btn" onclick="copyCmd(this)">Copiar comando</button></div>
+      <div class="card sexy"><span class="tag">Sem freios · lote</span><h3>Sexy Batch · N anúncios</h3><p class="desc">Vários sexy, cada um com um Power Combo emocional único.</p><div class="batchrow">Qtd: <input type="number" min="1" max="30" value="10" data-qty oninput="render()"> (1–30)</div><div class="cmd" data-base="*solo-sexy-batch" data-batch></div><button class="btn" onclick="copyCmd(this)">Copiar comando</button></div>
+
+      <div class="card" style="grid-column:1/-1;border-color:var(--accent2)"><span class="tag" style="background:rgba(154,108,255,.15);color:var(--accent2)">Advertorial longo · modelo aprendido</span><h3>📐 Ad Estático (randomizado)</h3><p class="desc">Gera um advertorial longo novo pro nicho, sorteando entre os moldes de "texto estático" que você subiu (aba Ads Estáticos) e usando o mecanismo das suas referências. Bilíngue EN+PT.</p><div class="cmd" data-static></div><button class="btn" style="background:var(--accent2);color:#fff" onclick="copyCmd(this)">Copiar pedido</button></div>
+    </div>
+    <p style="text-align:center;color:var(--dim);font-size:13px;margin-top:18px">Copie o comando e cole no chat do Claude Code. O resultado sai em <code style="color:var(--accent)">output/{nicho}/</code>.</p>
+  </div>
+
+  <!-- ===================== RESULTADOS ===================== -->
+  <div class="view" id="view-resultados">
+    <div class="res-layout">
+      <div class="res-list" id="res-list"><div class="res-empty">carregando...</div></div>
+      <div class="res-content" id="res-content"><div class="res-empty">Selecione um anúncio à esquerda pra ler aqui.</div></div>
+    </div>
+  </div>
+
+  <!-- ===================== SUBIR ===================== -->
+  <div class="view" id="view-subir">
+    <div class="controls">
+      <div class="field"><label>Nicho de destino</label><input id="up-niche" type="text" placeholder="ex: diabetes" autocomplete="off"></div>
+      <div class="field" style="flex:0 0 230px"><label>Idioma do áudio</label><select id="up-lang"><option value="auto-tr">Detectar (traduz p/ inglês) ✓</option><option value="en">Inglês</option><option value="pt">Português</option><option value="es">Espanhol</option></select></div>
+    </div>
+
+    <div class="box">
+      <h3>📁 Do Google Drive</h3>
+      <p>Cole o link da pasta. Precisa estar como <b>"Qualquer pessoa com o link"</b> (Leitor). Eu baixo, transcrevo os vídeos e organizo no nicho.</p>
+      <input id="drive-link" type="text" placeholder="https://drive.google.com/drive/folders/..." style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:14px;padding:12px 14px;outline:none">
+      <button class="bigbtn" id="btn-drive" onclick="uploadDrive()">Baixar e transcrever do Drive</button>
+    </div>
+
+    <div class="or">ou</div>
+
+    <div class="box">
+      <h3>💻 Do seu computador</h3>
+      <p>Cole o caminho de uma <b>pasta</b> (ou um arquivo) com seus MP4/áudios/textos. No Finder: botão direito na pasta → segure <b>Option ⌥</b> → "Copiar como nome do caminho".</p>
+      <input id="local-path" type="text" placeholder="/Users/voce/Downloads/ads-diabetes" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:14px;padding:12px 14px;outline:none">
+      <button class="bigbtn" id="btn-local" onclick="uploadLocal()">Transcrever e adicionar ao nicho</button>
+    </div>
+
+    <div class="console" id="console"></div>
+
+    <div class="box" style="margin-top:18px">
+      <h3>Nichos cadastrados</h3>
+      <div class="niches" id="niche-list"><span class="chip empty">carregando...</span></div>
+    </div>
+  </div>
+
+  <!-- ===================== ADS ESTÁTICOS ===================== -->
+  <div class="view" id="view-estaticos">
+    <div class="box">
+      <h3>📁 Subir do Google Drive (vários de uma vez)</h3>
+      <p>Igual subir campeões, só que pra esses textões. Cole o link da pasta com as copys (.txt, .docx, .pdf). Precisa estar como <b>"Qualquer pessoa com o link"</b>. Cada arquivo vira um molde.</p>
+      <input id="bp-drive" type="text" placeholder="https://drive.google.com/drive/folders/..." style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:14px;padding:12px 14px;outline:none">
+      <button class="bigbtn" id="btn-bp-drive" onclick="uploadBpDrive()">Baixar e cadastrar moldes</button>
+    </div>
+
+    <div class="box">
+      <h3>💻 Ou de uma pasta do computador</h3>
+      <input id="bp-path" type="text" placeholder="/Users/voce/Downloads/advertorials" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:14px;padding:12px 14px;outline:none">
+      <button class="bigbtn" id="btn-bp-path" onclick="uploadBpPath()">Cadastrar moldes da pasta</button>
+    </div>
+
+    <div class="console" id="bp-console"></div>
+
+    <div class="box">
+      <h3>✍️ Ou colar um manualmente</h3>
+      <input id="bp-name" type="text" placeholder="Nome do molde (ex: joint-pain enfermeira)" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:14px;padding:12px 14px;outline:none;margin-bottom:10px">
+      <textarea id="bp-text" placeholder="Cole aqui o texto completo do advertorial estático (o anúncio longo inteiro)..." style="width:100%;min-height:160px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:13.5px;padding:12px 14px;outline:none;font-family:inherit;line-height:1.6;resize:vertical"></textarea>
+      <button class="bigbtn" id="btn-bp" onclick="saveBlueprint()">Salvar molde</button>
+      <div id="bp-msg" style="font-size:13px;margin-top:10px;color:var(--dim)"></div>
+    </div>
+
+    <div class="box">
+      <h3>Moldes salvos</h3>
+      <p style="margin-bottom:10px">Pra usar um molde: clique em <b>"Copiar pedido"</b>, escolha o nicho, e cole no chat do Claude Code. Eu modelo o advertorial pro seu nicho com as 7 camadas + bilíngue.</p>
+      <div id="bp-list"><span class="chip empty">carregando...</span></div>
+    </div>
+  </div>
+
+  <!-- ===================== APRENDER ===================== -->
+  <div class="view learn" id="view-aprender">
+    <div class="box">
+      <h3>A ideia em 1 frase</h3>
+      <p>O Ad Writer faz <b>engenharia reversa nos seus campeões</b>: pega anúncios que já venderam, decodifica por que funcionaram e reaplica a fórmula em anúncios novos. <b>Campeão entra, campeão sai. Lixo entra, lixo sai.</b></p>
+
+      <h3>Os 3 modos como arsenal</h3>
+      <table class="ltable">
+        <tr><th>Fase</th><th>Modo</th><th>Quando usar</th></tr>
+        <tr><td>Escalar o que funciona</td><td><b style="color:var(--safe)">Generate</b></td><td>Achou um vencedor, quer variações do mesmo padrão</td></tr>
+        <tr><td>Combater fadiga</td><td><b style="color:var(--creative)">Transmute</b></td><td>Público cansou do campeão, CTR caindo. Mesma emoção, história nova</td></tr>
+        <tr><td>Atacar pesado</td><td><b style="color:var(--sexy)">Sexy</b></td><td>Allowlist/advertorial, quer CTR máximo com ângulo agressivo</td></tr>
+      </table>
+      <p><b>Single</b> = 1 anúncio (teste rápido). <b>Batch</b> = 1 a 30 de uma vez, cada um com qualidade completa.</p>
+
+      <h3>O fluxo recomendado</h3>
+      <ul>
+        <li>1. Cadastra o nicho (10+ campeões) — uma vez por nicho</li>
+        <li>2. Roda <code>Generate</code> (1 ad) pra validar a qualidade</li>
+        <li>3. Gostou? Roda <code>Generate Batch 5–10</code> pra gerar arsenal</li>
+        <li>4. Sobe pra testar no Ads Manager</li>
+        <li>5. Achou novo vencedor? Adiciona às referências (o squad fica mais esperto)</li>
+        <li>6. Fadiga? Usa <code>Transmute</code> pra renovar</li>
+      </ul>
+
+      <h3>Como ler o resultado</h3>
+      <p>Cada anúncio passa por <b>7 camadas</b> (hook, corpo, CTA, psicologia, cenas, ritmo, palavras-gatilho) e sai com um <b>scorecard</b>: nota /100 por camada + diagnóstico. Se sair fraco, o scorecard mostra onde caiu.</p>
+
+      <h3>Os 3 erros que matam o resultado</h3>
+      <ul>
+        <li><b>Referências fracas</b> — só campeão entra, nunca anúncio que não converteu</li>
+        <li><b>Menos de 10 referências</b> — o squad bloqueia. Padrão precisa de massa</li>
+        <li><b>Batch gigante "porque é barato"</b> — cada anúncio é uma geração completa. Começa com 5, valida, escala</li>
+      </ul>
+
+      <h3>Regras que ele nunca quebra</h3>
+      <p>Saída sempre em <b>inglês US</b> · formato <b>narração</b> ("you hear...") · nomes de mecanismo só dos seus anúncios (nunca inventa) · botão "Learn More" · sem em-dash · números por extenso.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copiado ✓</div>
+
+<script>
+const API = location.origin.startsWith('http') ? '' : null;
+let NICHES = [];
+
+// ---- tabs ----
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById('view-'+t.dataset.view).classList.add('active');
+});
+
+// ---- gerar ----
+function curNiche(){const s=document.getElementById('niche-sel');return s.value||'{nicho}';}
+function render(){
+  const niche=curNiche();
+  document.querySelectorAll('#cards .cmd').forEach(el=>{
+    if(el.hasAttribute('data-static')){el.textContent=`Cria um ad estático para ${niche} randomizando meus moldes (advertorial longo, mecanismo das minhas referências, bilíngue EN+PT).`;return;}
+    const base=el.dataset.base;
+    if(el.hasAttribute('data-batch')){const q=el.closest('.card').querySelector('[data-qty]').value||10;el.textContent=`${base} ${niche} ${q}`;}
+    else el.textContent=`${base} ${niche}`;
+  });
+}
+function copyCmd(btn){
+  const cmd=btn.closest('.card').querySelector('.cmd').textContent;
+  navigator.clipboard.writeText(cmd).then(()=>{
+    const old=btn.textContent;btn.textContent='Copiado ✓';btn.classList.add('copied');
+    const t=document.getElementById('toast');t.textContent='Comando copiado ✓';t.classList.add('show');
+    setTimeout(()=>{btn.textContent=old;btn.classList.remove('copied');t.classList.remove('show')},1400);
+  });
+}
+
+// ---- niches ----
+async function loadNiches(){
+  if(API===null){document.getElementById('offline').classList.add('show');return;}
+  try{
+    const r=await fetch('/api/niches');const d=await r.json();
+    NICHES=d.niches||[];
+    document.getElementById('offline').classList.remove('show');
+    const sel=document.getElementById('niche-sel');
+    if(NICHES.length){
+      sel.innerHTML=NICHES.map(n=>`<option value="${n.niche}">${n.niche} (${n.count} ads)</option>`).join('');
+      document.getElementById('no-niche').style.display='none';
+      document.getElementById('cards').style.display='grid';
+    }else{
+      sel.innerHTML='<option value="">— nenhum nicho —</option>';
+      document.getElementById('no-niche').style.display='block';
+      document.getElementById('cards').style.display='none';
+    }
+    render();
+    const list=document.getElementById('niche-list');
+    list.innerHTML=NICHES.length?NICHES.map(n=>`<span class="chip"><b>${n.niche}</b> · ${n.count} ads</span>`).join(''):'<span class="chip empty">nenhum ainda</span>';
+  }catch(e){document.getElementById('offline').classList.add('show');}
+}
+
+// ---- upload ----
+function logLine(html){const c=document.getElementById('console');c.classList.add('show');c.innerHTML+=html+'\n';c.scrollTop=c.scrollHeight;}
+function classify(line){
+  if(/^✓|concluído|adicionado/i.test(line))return'ok';
+  if(/^⚠|pulado|curto/i.test(line))return'warn';
+  if(/^✗|falh|erro|inválid/i.test(line))return'err';return'';
+}
+async function pollJob(id,btn,label){
+  try{
+    const r=await fetch('/api/job?id='+id);const d=await r.json();
+    const c=document.getElementById('console');
+    c.classList.add('show');
+    c.innerHTML=d.log.map(l=>`<span class="${classify(l)}">${l.replace(/</g,'&lt;')}</span>`).join('\n');
+    c.scrollTop=c.scrollHeight;
+    if(d.done){btn.disabled=false;btn.textContent=label;loadNiches();
+      const t=document.getElementById('toast');t.textContent=d.ok?'Pronto ✓':'Algo falhou — veja o log';t.style.background=d.ok?'#3ecf8e':'#ff5d73';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);
+      return;}
+    setTimeout(()=>pollJob(id,btn,label),1200);
+  }catch(e){btn.disabled=false;btn.textContent=label;logLine('<span class="err">✗ perdi conexão com o servidor</span>');}
+}
+async function startJob(endpoint,payload,btn){
+  const niche=document.getElementById('up-niche').value.trim();
+  if(!niche){alert('Digite o nicho de destino primeiro.');return;}
+  payload.niche=niche;payload.lang=document.getElementById('up-lang').value;
+  const label=btn.textContent;btn.disabled=true;btn.innerHTML='<span class="spin"></span>processando...';
+  document.getElementById('console').innerHTML='';
+  try{
+    const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const d=await r.json();
+    if(d.error){btn.disabled=false;btn.textContent=label;logLine('<span class="err">✗ '+d.error+'</span>');return;}
+    pollJob(d.jobId,btn,label);
+  }catch(e){btn.disabled=false;btn.textContent=label;logLine('<span class="err">✗ servidor não respondeu</span>');}
+}
+function uploadDrive(){const l=document.getElementById('drive-link').value.trim();if(!l){alert('Cole o link do Drive.');return;}startJob('/api/upload-drive',{link:l},document.getElementById('btn-drive'));}
+function uploadLocal(){const p=document.getElementById('local-path').value.trim();if(!p){alert('Cole o caminho da pasta.');return;}startJob('/api/upload-path',{path:p},document.getElementById('btn-local'));}
+
+document.getElementById('niche-sel').addEventListener('change',render);
+loadNiches();
+
+// ---- resultados ----
+function mdToHtml(md){
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const lines=md.split('\n'); let html='',i=0;
+  while(i<lines.length){
+    let l=lines[i];
+    if(/^\|.*\|/.test(l)&&i+1<lines.length&&/^\|[\s:|-]+\|/.test(lines[i+1])){
+      const rows=[]; while(i<lines.length&&/^\|.*\|/.test(lines[i])){rows.push(lines[i]);i++;}
+      const cells=r=>r.split('|').slice(1,-1).map(c=>c.trim());
+      html+='<table><thead><tr>'+cells(rows[0]).map(c=>`<th>${inline(c)}</th>`).join('')+'</tr></thead><tbody>';
+      for(let r=2;r<rows.length;r++)html+='<tr>'+cells(rows[r]).map(c=>`<td>${inline(c)}</td>`).join('')+'</tr>';
+      html+='</tbody></table>'; continue;
+    }
+    if(/^### /.test(l))html+=`<h3>${inline(l.slice(4))}</h3>`;
+    else if(/^## /.test(l))html+=`<h2>${inline(l.slice(3))}</h2>`;
+    else if(/^# /.test(l))html+=`<h1>${inline(l.slice(2))}</h1>`;
+    else if(/^---+$/.test(l.trim()))html+='<hr>';
+    else if(l.trim()==='')html+='';
+    else html+=`<p>${inline(l)}</p>`;
+    i++;
+  }
+  function inline(t){return esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');}
+  return html;
+}
+let RES_RAW={};
+async function loadOutputs(){
+  const list=document.getElementById('res-list');
+  try{
+    const r=await fetch('/api/outputs');const d=await r.json();
+    const runs=(d.runs||[]).filter(x=>!x.isSummary);
+    if(!runs.length){list.innerHTML='<div class="res-empty">Nenhum anúncio gerado ainda.<br>Vá em Gerar, rode um comando.</div>';return;}
+    list.innerHTML='<button class="res-refresh" onclick="loadOutputs()">↻ Atualizar lista</button>'+runs.map((x,k)=>{
+      const m=x.run.match(/solo-([a-z-]+?)-(\d{8})-(\d{4})/);
+      const mode=m?m[1]:x.run; const date=m?`${m[2].slice(6,8)}/${m[2].slice(4,6)} ${m[3].slice(0,2)}:${m[3].slice(2,4)}`:'';
+      return `<div class="res-item" data-rel="${encodeURIComponent(x.rel)}" data-k="${k}" onclick="openRes(this)"><div class="ri-niche">${x.niche}<span class="ri-badge">${mode}</span></div><div class="ri-meta">${x.file} · ${date}</div></div>`;
+    }).join('');
+  }catch(e){list.innerHTML='<div class="res-empty">servidor offline</div>';}
+}
+async function openRes(el){
+  document.querySelectorAll('.res-item').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  const rel=el.dataset.rel; const content=document.getElementById('res-content');
+  content.innerHTML='<div class="res-empty">carregando...</div>';
+  try{
+    const r=await fetch('/api/output?rel='+rel);const d=await r.json();
+    if(d.error){content.innerHTML=`<div class="res-empty">${d.error}</div>`;return;}
+    RES_RAW.cur=d.content;
+    content.innerHTML='<button class="copy-ad" onclick="copyRaw()">📋 Copiar anúncio (texto)</button>'+mdToHtml(d.content);
+  }catch(e){content.innerHTML='<div class="res-empty">erro ao carregar</div>';}
+}
+function copyRaw(){navigator.clipboard.writeText(RES_RAW.cur||'').then(()=>{const t=document.getElementById('toast');t.textContent='Anúncio copiado ✓';t.style.background='#3ecf8e';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);});}
+// carrega resultados ao clicar na aba
+document.querySelector('.tab[data-view="resultados"]').addEventListener('click',loadOutputs);
+
+// ---- ads estáticos (blueprints) ----
+async function saveBlueprint(){
+  const name=document.getElementById('bp-name').value.trim();
+  const text=document.getElementById('bp-text').value.trim();
+  const msg=document.getElementById('bp-msg');
+  if(text.split(/\s+/).filter(Boolean).length<100){msg.style.color='var(--sexy)';msg.textContent='✗ Cole o advertorial completo (mín. 100 palavras).';return;}
+  const btn=document.getElementById('btn-bp');btn.disabled=true;btn.innerHTML='<span class="spin"></span>salvando...';
+  try{
+    const r=await fetch('/api/blueprint',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,text})});
+    const d=await r.json();
+    btn.disabled=false;btn.textContent='Salvar molde';
+    if(d.error){msg.style.color='var(--sexy)';msg.textContent='✗ '+d.error;return;}
+    msg.style.color='var(--safe)';msg.textContent=`✓ Molde salvo (${d.words} palavras): ${d.file}`;
+    document.getElementById('bp-name').value='';document.getElementById('bp-text').value='';
+    loadBlueprints();
+  }catch(e){btn.disabled=false;btn.textContent='Salvar molde';msg.style.color='var(--sexy)';msg.textContent='✗ servidor offline';}
+}
+async function loadBlueprints(){
+  const list=document.getElementById('bp-list');
+  try{
+    const r=await fetch('/api/blueprints');const d=await r.json();
+    const bps=d.blueprints||[];
+    if(!bps.length){list.innerHTML='<span class="chip empty">nenhum molde ainda</span>';return;}
+    list.innerHTML=bps.map(b=>`
+      <div style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div><b style="color:var(--txt);font-size:14.5px">${b.name}</b> <span class="ri-badge">${b.words} palavras</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+          <span style="font-size:12.5px;color:var(--dim)">Transmutar pro nicho:</span>
+          <input type="text" placeholder="ex: diabetes" data-bpniche="${b.name}" style="flex:1;min-width:120px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:7px 10px;font-size:13px;outline:none">
+          <button class="btn" style="background:var(--accent);color:#06112b;padding:8px 14px;font-size:13px" onclick="copyBpRequest('${b.name}',this)">📋 Copiar pedido</button>
+        </div>
+      </div>`).join('');
+  }catch(e){list.innerHTML='<span class="chip empty">servidor offline</span>';}
+}
+function copyBpRequest(name,btn){
+  const inp=document.querySelector(`[data-bpniche="${name}"]`);
+  const niche=(inp.value||'').trim();
+  if(!niche){inp.focus();inp.style.borderColor='var(--sexy)';return;}
+  const req=`Transmuta o ad estático "${name}" para o nicho ${niche} (formato advertorial longo, mecanismo das minhas referências, bilíngue EN+PT).`;
+  navigator.clipboard.writeText(req).then(()=>{
+    const old=btn.textContent;btn.textContent='Copiado ✓';
+    const t=document.getElementById('toast');t.textContent='Pedido copiado — cole no chat ✓';t.style.background='#3ecf8e';t.classList.add('show');
+    setTimeout(()=>{btn.textContent=old;t.classList.remove('show')},1800);
+  });
+}
+async function pollJobInto(id,btn,label,consoleId,onDone){
+  try{
+    const r=await fetch('/api/job?id='+id);const d=await r.json();
+    const c=document.getElementById(consoleId);c.classList.add('show');
+    c.innerHTML=d.log.map(l=>`<span class="${classify(l)}">${l.replace(/</g,'&lt;')}</span>`).join('\n');c.scrollTop=c.scrollHeight;
+    if(d.done){btn.disabled=false;btn.textContent=label;if(onDone)onDone();
+      const t=document.getElementById('toast');t.textContent=d.ok?'Moldes cadastrados ✓':'Veja o log';t.style.background=d.ok?'#3ecf8e':'#ff5d73';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);return;}
+    setTimeout(()=>pollJobInto(id,btn,label,consoleId,onDone),1200);
+  }catch(e){btn.disabled=false;btn.textContent=label;}
+}
+async function startBpJob(endpoint,payload,btn){
+  const label=btn.textContent;btn.disabled=true;btn.innerHTML='<span class="spin"></span>processando...';
+  document.getElementById('bp-console').innerHTML='';
+  try{
+    const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const d=await r.json();
+    if(d.error){btn.disabled=false;btn.textContent=label;const c=document.getElementById('bp-console');c.classList.add('show');c.innerHTML='<span class="err">✗ '+d.error+'</span>';return;}
+    pollJobInto(d.jobId,btn,label,'bp-console',loadBlueprints);
+  }catch(e){btn.disabled=false;btn.textContent=label;}
+}
+function uploadBpDrive(){const l=document.getElementById('bp-drive').value.trim();if(!l){alert('Cole o link do Drive.');return;}startBpJob('/api/blueprints-drive',{link:l},document.getElementById('btn-bp-drive'));}
+function uploadBpPath(){const p=document.getElementById('bp-path').value.trim();if(!p){alert('Cole o caminho da pasta.');return;}startBpJob('/api/blueprints-path',{path:p},document.getElementById('btn-bp-path'));}
+document.querySelector('.tab[data-view="estaticos"]').addEventListener('click',loadBlueprints);
+</script>
+</body>
+</html>

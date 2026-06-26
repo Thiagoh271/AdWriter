@@ -1,0 +1,14 @@
+# Modelo Whisper — 465MB, passa do limite do GitHub. Baixar na instalação (ver README).
+.tools/models/
+*.bin
+
+# Lixo do macOS
+.DS_Store
+
+# Logs e temporários
+*.log
+.tools/server.log
+
+# Áudios/vídeos temporários de transcrição
+*.wav
+*.tmp
